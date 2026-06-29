@@ -1,12 +1,6 @@
 // ═══════════════════════════════════════════════════════════════
-//  RVCE Todo App — Jenkins Declarative Pipeline (Lab Demo)
-// ═══════════════════════════════════════════════════════════════
-//
-//  This pipeline is designed specifically for a DevOps laboratory
-//  practical demonstration. It verifies SCM connectivity, project
-//  structure, and dependencies without compiling the React app
-//  (to ensure compatibility with older Node.js runtimes).
-//
+// RVCE Todo App — Jenkins Declarative Pipeline
+// Updated for Repository Root Structure
 // ═══════════════════════════════════════════════════════════════
 
 pipeline {
@@ -14,73 +8,64 @@ pipeline {
 
     stages {
 
-        // ── Stage 1: Checkout ──────────────────────────────
-        // Checks out the code from GitHub and prints repo info
+        //──────────────────────────────────────────────────────
+        // Stage 1 : Checkout
+        //──────────────────────────────────────────────────────
         stage('Checkout') {
             steps {
                 echo '📥 Checking out source code...'
                 checkout scm
-                
-                echo '📋 Repository Information:'
+
+                echo 'Repository Information'
                 echo "Workspace: ${WORKSPACE}"
             }
         }
 
-        // ── Stage 2: Verify Project Structure ──────────────
-        // Confirms all required laboratory files are present
+        //──────────────────────────────────────────────────────
+        // Stage 2 : Verify Project Structure
+        //──────────────────────────────────────────────────────
         stage('Verify Project Structure') {
             steps {
-                echo '🔍 Checking repository structure...'
-                
                 script {
+
+                    echo 'Checking repository structure...'
+
                     def requiredFiles = [
-                        'todo-app/package.json',
-                        'todo-app/Dockerfile',
-                        'todo-app/docker-compose.yml',
-                        'todo-app/README.md',
-                        'todo-app/Jenkinsfile'
+                        'package.json',
+                        'Dockerfile',
+                        'docker-compose.yml',
+                        'README.md',
+                        'Jenkinsfile'
                     ]
-                    
-                    for (file in requiredFiles) {
+
+                    requiredFiles.each { file ->
                         if (!fileExists(file)) {
-                            error("❌ Missing required file: ${file}")
+                            error "Missing required file: ${file}"
                         }
                     }
-                    
+
                     def requiredDirs = [
-                        'todo-app',
-                        'todo-app/client',
-                        'todo-app/server'
+                        'client',
+                        'server'
                     ]
-                    
-                    for (dir in requiredDirs) {
+
+                    requiredDirs.each { dir ->
                         if (!fileExists(dir)) {
-                            error("❌ Missing required directory: ${dir}")
+                            error "Missing required directory: ${dir}"
                         }
                     }
-                    
-                    echo "✅ All required DevOps laboratory files verified successfully."
+
+                    echo "Project Structure Verified Successfully"
                 }
             }
         }
 
-        // ── Stage 3: Install Dependencies ──────────────────
-        // Tests dependency installation for backend and frontend
-        stage('Install Dependencies') {
+        //──────────────────────────────────────────────────────
+        // Stage 3 : Install Server Dependencies
+        //──────────────────────────────────────────────────────
+        stage('Install Server Dependencies') {
             steps {
-                echo '📦 Installing Server Dependencies...'
-                dir('todo-app/server') {
-                    script {
-                        if (isUnix()) {
-                            sh 'npm install'
-                        } else {
-                            bat 'npm install'
-                        }
-                    }
-                }
-
-                echo '📦 Installing Client Dependencies...'
-                dir('todo-app/client') {
+                dir('server') {
                     script {
                         if (isUnix()) {
                             sh 'npm install'
@@ -92,24 +77,43 @@ pipeline {
             }
         }
 
-        // ── Stage 4: Verify Application ────────────────────
-        // Prints runtime versions and verification statuses
-        stage('Verify Application') {
+        //──────────────────────────────────────────────────────
+        // Stage 4 : Install Client Dependencies
+        //──────────────────────────────────────────────────────
+        stage('Install Client Dependencies') {
             steps {
-                echo '⚙️  System Runtime Information:'
+                dir('client') {
+                    script {
+                        if (isUnix()) {
+                            sh 'npm install'
+                        } else {
+                            bat 'npm install'
+                        }
+                    }
+                }
+            }
+        }
+
+        //──────────────────────────────────────────────────────
+        // Stage 5 : Verify Environment
+        //──────────────────────────────────────────────────────
+        stage('Verify Environment') {
+            steps {
+
                 script {
+
                     if (isUnix()) {
-                        sh 'node -v || echo Node Not Found'
-                        sh 'npm -v || echo NPM Not Found'
-                        sh 'git --version || echo Git Not Found'
+                        sh 'node -v'
+                        sh 'npm -v'
+                        sh 'git --version'
                     } else {
-                        bat 'node -v || echo Node Not Found'
-                        bat 'npm -v || echo NPM Not Found'
-                        bat 'git --version || echo Git Not Found'
+                        bat 'node -v'
+                        bat 'npm -v'
+                        bat 'git --version'
                     }
+
                 }
-                
-                echo ''
+
                 echo 'Repository Verified Successfully'
                 echo 'Frontend Found'
                 echo 'Backend Found'
@@ -119,39 +123,41 @@ pipeline {
             }
         }
 
-        // ── Stage 5: Pipeline Complete ─────────────────────
-        // Displays the final success banner for the laboratory
+        //──────────────────────────────────────────────────────
+        // Stage 6 : Build Complete
+        //──────────────────────────────────────────────────────
         stage('Pipeline Complete') {
             steps {
                 echo '''
-====================================
+==========================================
 BUILD SUCCESSFUL
-====================================
+==========================================
 
 GitHub Integration ✔
 Repository Checkout ✔
 Dependencies Installed ✔
 Project Verified ✔
 
-This pipeline is intended for a college DevOps laboratory demonstration.
+RVCE DevOps Laboratory Pipeline Completed
 
-React compilation has intentionally been skipped because the Jenkins server uses an older Node.js runtime.
-
-The repository is ready for GitHub, Docker, Azure, Webhooks, and further deployment.
-
-====================================
+==========================================
 '''
             }
         }
     }
 
-    // ── Post-Build Actions ──────────────────────────────────
     post {
+
         success {
-            echo '✅ Pipeline execution completed successfully!'
+            echo 'Pipeline executed successfully.'
         }
+
         failure {
-            echo '❌ Pipeline failed. Please check the logs above.'
+            echo 'Pipeline execution failed.'
+        }
+
+        always {
+            echo 'Build Finished.'
         }
     }
 }
